@@ -1,0 +1,528 @@
+part 1:
+
+
+1
+ const path=require("path")
+const fs =require("fs")
+const filepath=path.resolve("./reading")
+const readable=fs.createReadStream(filepath,{encoding:"utf-8"})
+readable.on("data",(chunk)=>{
+
+    console.log(chunk);
+    
+})
+
+2
+const path=require("path")
+const fs =require("fs")
+const filepath2=path.resolve("./write.txt")
+const filepath=path.resolve("./reading")
+const readable=fs.createReadStream(filepath,{encoding:"utf-8"})
+const writeable=fs.createWriteStream(filepath2)
+readable.on("data",(chunk)=>{
+
+    console.log(writeable.write(chunk));
+    
+    
+ })
+
+3
+const path=require("path")
+const fs =require("fs")
+const zlib=require("zlib")
+const filepath2=path.resolve("./write.txt.gz")
+const filepath=path.resolve("./reading.txt")
+const readable=fs.createReadStream(filepath,{encoding:"utf-8"})
+const writeable=fs.createWriteStream(filepath2)
+readable.pipe(zlib.createGzip()).pipe(writeable)
+
+part 2:
+
+
+1
+const http = require("http")
+let port = 3009
+const path =require("path")//from here we create something like data base to store the incoming data in it
+const fs =require("fs")//to access file
+const filepath=path.resolve("./user.json")//absolute path
+const data=fs.readFileSync(filepath,{"encoding":"utf-8"})//read the already exist data and switch it to string
+const user=JSON.parse(data)//switch the saved data into object to compare it with the incoming data
+const server = http.createServer((req, res) => {
+    let { url, method } = req
+    if (url === "/user" && method === "POST") {
+        let body = ""//storage for all incoming data
+        req.on("data", (chunk) => {
+            body += chunk //put all incoming data into temporary storage
+
+        })
+        req.on("end", () => {
+            body = JSON.parse(body)//change all incoming data into object
+            const { email } = body
+            const check = user.find((value) => {
+                return value.email == email //compare and check the incoming data
+            })
+            if(check){
+                res.writeHead(404,{"content-type":"text/plain"})
+                res.write("email already exist")
+                res.end()
+                return
+            }
+            user.push(body)//ana 3awez shar7 el 2 lines dol
+            fs.writeFileSync(filepath,JSON.stringify(user))// leeeeh de?
+            res.writeHead(201,{"content-type":"text/plain"})
+            res.write("user added successfully")
+            res.end()
+            return
+        })
+
+    }
+
+})
+
+
+
+
+
+
+
+server.listen(port, () => {
+    console.log("server is runnig");
+
+})
+server.on("error", (err) => {
+    if (err == "EADDRONUSE") {
+        ++port
+        console.log("server running after error");
+
+
+2
+const http = require("http")
+let port = 3010
+const path = require("path")//from here we create something like data base to store the incoming data in it
+const fs = require("fs")//to access file
+const filepath = path.resolve("./user.json")//absolute path
+const data = fs.readFileSync(filepath, { "encoding": "utf-8" })//read the already exist data and switch it to string
+const user = JSON.parse(data)//switch the saved data into object to compare it with the incoming data
+const server = http.createServer((req, res) => {
+    let { url, method } = req
+    if (url === "/user" && method === "POST") {
+        let body = ""//storage for all incoming data
+        req.on("data", (chunk) => {
+            body += chunk //put all incoming data into temporary storage
+
+        })
+        req.on("end", () => {
+            body = JSON.parse(body)//change all incoming data into object
+            const { email } = body
+            const check = user.find((value) => {
+                return value.email == email //compare and check the incoming data
+            })
+            if (check) {
+                res.writeHead(404, { "content-type": "text/plain" })
+                res.write("email already exist")
+                res.end()
+                return
+            }
+            user.push(body)//ana 3awez shar7 el 2 lines dol
+            fs.writeFileSync(filepath, JSON.stringify(user))// leeeeh de
+            res.writeHead(201, { "content-type": "text/plain" })
+            res.write("user added successfully")
+            res.end()
+            return
+        })
+
+
+
+    } else if (url.includes("/update") && method === "PATCH") {
+        let body = ""
+        req.on("data", (chunk) => {
+
+            body += chunk
+        })
+        req.on("end", () => {
+            body = JSON.parse(body)
+            console.log(body);
+            const { name, age, email } = body
+            const id = url.split("/")[2]
+            const check = user.find((value) => {
+                return value.id = id
+            })
+            if (check == undefined) {
+                res.writeHead(404, { "content-type": "text/plain" })
+                res.write("user not found")
+                res.end()
+                return
+            }
+            check.age=age
+            check.name=name
+            check.email=email
+            
+            fs.writeFileSync(filepath,JSON.stringify(user))
+            
+            res.writeHead(201, { "content-type": "text/plain" })
+            res.write("user updated")
+            res.end()
+            return
+
+        })
+    }
+3
+
+const http = require("http")
+let port = 3010
+const path = require("path")//from here we create something like data base to store the incoming data in it
+const fs = require("fs")//to access file
+const filepath = path.resolve("./user.json")//absolute path
+const data = fs.readFileSync(filepath, { "encoding": "utf-8" })//read the already exist data and switch it to string
+const user = JSON.parse(data)//switch the saved data into object to compare it with the incoming data
+const server = http.createServer((req, res) => {
+    let { url, method } = req
+    if (url === "/user" && method === "POST") {
+        let body = ""//storage for all incoming data
+        req.on("data", (chunk) => {
+            body += chunk //put all incoming data into temporary storage
+
+        })
+        req.on("end", () => {
+            body = JSON.parse(body)//change all incoming data into object
+            const { email } = body
+            const check = user.find((value) => {
+                return value.email == email //compare and check the incoming data
+            })
+            if (check) {
+                res.writeHead(404, { "content-type": "text/plain" })
+                res.write("email already exist")
+                res.end()
+                return
+            }
+            user.push(body)//ana 3awez shar7 el 2 lines dol
+            fs.writeFileSync(filepath, JSON.stringify(user))// leeeeh de
+            res.writeHead(201, { "content-type": "text/plain" })
+            res.write("user added successfully")
+            res.end()
+            return
+        })
+
+
+
+    } else if (url.includes("/update") && method === "PATCH") {
+        let body = ""
+        req.on("data", (chunk) => {
+
+            body += chunk
+        })
+        req.on("end", () => {
+            body = JSON.parse(body)
+            console.log(body);
+            const { name, age, email } = body
+            const id = url.split("/")[2]
+            const check = user.find((value) => {
+                return value.id = id
+            })
+            if (check == undefined) {
+                res.writeHead(404, { "content-type": "text/plain" })
+                res.write("user not found")
+                res.end()
+                return
+            }
+            check.age = age
+            check.name = name
+            check.email = email
+
+            fs.writeFileSync(filepath, JSON.stringify(user))
+
+            res.writeHead(201, { "content-type": "text/plain" })
+            res.write("user updated")
+            res.end()
+            return
+            
+        })
+    } else if (url.includes("/delete") && method == "DELETE") {
+        
+        
+        const id = url.split("/")[2]
+        const check=user.findIndex((ele)=>{
+            return ele.id==id
+        })
+        
+        if (check == -1) {
+            res.writeHead(404, { "content-type": "text/plain" })
+            res.write("user not found")
+            res.end()
+            return
+            
+            
+        }
+        user.splice(check,1)
+        fs.writeFileSync(filepath, JSON.stringify(user))
+
+        res.writeHead(201, { "content-type": "text/plain" })
+        res.write("deleted")
+        res.end()
+        return
+        
+
+        }
+    
+    }) 
+
+4
+const http = require("http")
+let port = 3010
+const path = require("path")//from here we create something like data base to store the incoming data in it
+const fs = require("fs")//to access file
+const filepath = path.resolve("./user.json")//absolute path
+const data = fs.readFileSync(filepath, { "encoding": "utf-8" })//read the already exist data and switch it to string
+const user = JSON.parse(data)//switch the saved data into object to compare it with the incoming data
+const server = http.createServer((req, res) => {
+    let { url, method } = req
+    if (url === "/user" && method === "POST") {
+        let body = ""//storage for all incoming data
+        req.on("data", (chunk) => {
+            body += chunk //put all incoming data into temporary storage
+
+        })
+        req.on("end", () => {
+            body = JSON.parse(body)//change all incoming data into object
+            const { email } = body
+            const check = user.find((value) => {
+                return value.email == email //compare and check the incoming data
+            })
+            if (check) {
+                res.writeHead(404, { "content-type": "text/plain" })
+                res.write("email already exist")
+                res.end()
+                return
+            }
+            user.push(body)//ana 3awez shar7 el 2 lines dol
+            fs.writeFileSync(filepath, JSON.stringify(user))// leeeeh de
+            res.writeHead(201, { "content-type": "text/plain" })
+            res.write("user added successfully")
+            res.end()
+            return
+        })
+
+
+
+    } else if (url.includes("/update") && method === "PATCH") {
+        let body = ""
+        req.on("data", (chunk) => {
+
+            body += chunk
+        })
+        req.on("end", () => {
+            body = JSON.parse(body)
+            console.log(body);
+            const { name, age, email } = body
+            const id = url.split("/")[2]
+            const check = user.find((value) => {
+                return value.id = id
+            })
+            if (check == undefined) {
+                res.writeHead(404, { "content-type": "text/plain" })
+                res.write("user not found")
+                res.end()
+                return
+            }
+            check.age = age
+            check.name = name
+            check.email = email
+
+            fs.writeFileSync(filepath, JSON.stringify(user))
+
+            res.writeHead(201, { "content-type": "text/plain" })
+            res.write("user updated")
+            res.end()
+            return
+            
+        })
+    } else if (url.includes("/delete") && method == "DELETE") {
+        
+        
+        const id = url.split("/")[2]
+        const check=user.findIndex((ele)=>{
+            return ele.id==id
+        })
+        if (check == -1) {
+            res.writeHead(404, { "content-type": "text/plain" })
+            res.write("user not found")
+            res.end()
+            return
+            
+            
+        }
+        user.splice(check,1)
+        fs.writeFileSync(filepath, JSON.stringify(user))
+
+        res.writeHead(201, { "content-type": "text/plain" })
+        res.write("deleted")
+        res.end()
+        return
+        
+        
+    }else if (url.includes("/user")&&method==="GET") {
+        const id=url.split("/")[2]
+        const userindex=user.findIndex((ele)=>{
+            return ele.id==id
+        })
+        if (userindex == -1) {
+            res.writeHead(404, { "content-type": "text/plain" })
+            res.write("user not found")
+            res.end()
+            return
+            
+        }
+        const users=user[userindex]
+        
+        
+        res.writeHead(200, { "content-type": "application/json" })
+        res.write(JSON.stringify(users))
+        res.end()
+        return
+    }else if (url==="/allusers"&&method==="GET") {
+        
+        res.writeHead(200, { "content-type": "application/json" })
+        res.write(JSON.stringify(user))
+        res.end()
+        return
+}
+
+})
+
+
+
+5const http = require("http")
+let port = 3010
+const path = require("path")//from here we create something like data base to store the incoming data in it
+const fs = require("fs")//to access file
+const filepath = path.resolve("./user.json")//absolute path
+const data = fs.readFileSync(filepath, { "encoding": "utf-8" })//read the already exist data and switch it to string
+const user = JSON.parse(data)//switch the saved data into object to compare it with the incoming data
+const server = http.createServer((req, res) => {
+    let { url, method } = req
+    if (url === "/user" && method === "POST") {
+        let body = ""//storage for all incoming data
+        req.on("data", (chunk) => {
+            body += chunk //put all incoming data into temporary storage
+
+        })
+        req.on("end", () => {
+            body = JSON.parse(body)//change all incoming data into object
+            const { email } = body
+            const check = user.find((value) => {
+                return value.email == email //compare and check the incoming data
+            })
+            if (check) {
+                res.writeHead(404, { "content-type": "text/plain" })
+                res.write("email already exist")
+                res.end()
+                return
+            }
+            user.push(body)//ana 3awez shar7 el 2 lines dol
+            fs.writeFileSync(filepath, JSON.stringify(user))// leeeeh de
+            res.writeHead(201, { "content-type": "text/plain" })
+            res.write("user added successfully")
+            res.end()
+            return
+        })
+
+
+
+    } else if (url.includes("/update") && method === "PATCH") {
+        let body = ""
+        req.on("data", (chunk) => {
+
+            body += chunk
+        })
+        req.on("end", () => {
+            body = JSON.parse(body)
+            console.log(body);
+            const { name, age, email } = body
+            const id = url.split("/")[2]
+            const check = user.find((value) => {
+                return value.id = id
+            })
+            if (check == undefined) {
+                res.writeHead(404, { "content-type": "text/plain" })
+                res.write("user not found")
+                res.end()
+                return
+            }
+            check.age = age
+            check.name = name
+            check.email = email
+
+            fs.writeFileSync(filepath, JSON.stringify(user))
+
+            res.writeHead(201, { "content-type": "text/plain" })
+            res.write("user updated")
+            res.end()
+            return
+            
+        })
+    } else if (url.includes("/delete") && method == "DELETE") {
+        
+        
+        const id = url.split("/")[2]
+        const check=user.findIndex((ele)=>{
+            return ele.id==id
+        })
+        if (check == -1) {
+            res.writeHead(404, { "content-type": "text/plain" })
+            res.write("user not found")
+            res.end()
+            return
+            
+            
+        }
+        user.splice(check,1)
+        fs.writeFileSync(filepath, JSON.stringify(user))
+
+        res.writeHead(201, { "content-type": "text/plain" })
+        res.write("deleted")
+        res.end()
+        return
+        
+        
+    }else if (url.includes("/user")&&method==="GET") {
+        const id=url.split("/")[2]
+        const userindex=user.findIndex((ele)=>{
+            return ele.id==id
+        })
+        if (userindex == -1) {
+            res.writeHead(404, { "content-type": "text/plain" })
+            res.write("user not found")
+            res.end()
+            return
+            
+        }
+        const users=user[userindex]
+        
+        
+        res.writeHead(200, { "content-type": "application/json" })
+        res.write(JSON.stringify(users))
+        res.end()
+        return
+}
+})
+
+part 3 :
+1
+event loop organize the distribution of tasks acc to their priority and function
+
+2
+its a c++ and c library provides node.js to excute functions and different operations
+
+
+3
+by its single thread which combines with v8 that connect it by localbinding with c++ codes in libuv then excute by the order from event loop
+
+
+4
+call stack excutes synchronous tasks and event queue hold callbacks of asynchrounous tasks and event loop arrange the orders of excution if call stack is empty first it will callback tasks in event queue
+example call stack excute , event queue wait , event loop manage between them
+5
+thread pool like a workers in the background by defualt they are 4 able to increasing responsible for hard work like fs , crypto
+
+6
+blocking stops the excution of the code uuntil it completes and non blocking in this case the code will continue excutes the other tasks waiting for the asynchronous tasks to complete
